@@ -1,37 +1,44 @@
 import java.io.*;
+import java.util.*;
 
 public class Script {
     public static void main(String[] args) {
         try(BufferedReader br = new BufferedReader(new FileReader("input.txt"))){
             String input;
-
-            int somaTotal = 0; 
+            long somaTotal = 0;
 
             while((input = br.readLine()) != null){
 
-                int n1 = -1;
-                int n2 = -1;
+                int k = 12; 
+                int total = input.length();
+                int podeRemover = total - k; 
 
-                for(int i = 0; i < input.length(); i++){
-                    int atual = Character.getNumericValue(input.charAt(i));
+                Deque<Integer> pilha = new ArrayDeque<>();
 
-                    for(int j = i + 1; j < input.length(); j++){
-                        int depois = Character.getNumericValue(input.charAt(j));
+                for(int i = 0; i < total; i++){
+                    int n = Character.getNumericValue(input.charAt(i));
 
-                        int valor = atual * 10 + depois;
-                        int melhor = n1 * 10 + n2;
-
-                        if(valor > melhor){
-                            n1 = atual;
-                            n2 = depois;
-                        }
+                    while(!pilha.isEmpty() && pilha.peekLast() < n && podeRemover > 0){
+                        pilha.removeLast();
+                        podeRemover--;
                     }
+
+                    pilha.addLast(n);
                 }
 
-                int melhorDaLinha = n1 * 10 + n2;
-                somaTotal += melhorDaLinha;
+                while(pilha.size() > k){
+                    pilha.removeLast();
+                }
 
-                System.out.println(melhorDaLinha);
+                StringBuilder sb = new StringBuilder();
+                for(int dig : pilha){
+                    sb.append(dig);
+                }
+
+                long resultadoLinha = Long.parseLong(sb.toString());
+                somaTotal += resultadoLinha;
+
+                System.out.println(resultadoLinha);
             }
 
             System.out.println("Soma total: " + somaTotal);
